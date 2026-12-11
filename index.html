@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>消費税法 理論マインドマップ</title>
+<style>
+  :root {
+    --bg: #f6f7fb;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --line: #cbd5e1;
+    --link: #2563eb;
+    --link-bg: #eff6ff;
+    --done: #16a34a;
+    --done-bg: #f0fdf4;
+    --group-a: #0f766e;
+    --group-a-bg: #f0fdfa;
+    --group-b: #7c3aed;
+    --group-b-bg: #f5f3ff;
+    --imp: #c2410c;
+    --imp-bg: #fff7ed;
+    --qa-border: #f59e0b;
+    --qa-bg: #fffbeb;
+    --qa-text: #92400e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    padding-bottom: env(safe-area-inset-bottom, 32px);
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    padding-top: max(12px, env(safe-area-inset-top));
+  }
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand {
+    font-weight: 800;
+    font-size: 17px;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .progress-box {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .stat-pill {
+    font-size: 13px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .stat-pill.created {
+    background: var(--link-bg);
+    border-color: #bfdbfe;
+    color: var(--link);
+  }
+  .stat-pill.memorized {
+    background: var(--done-bg);
+    border-color: #bbf7d0;
+    color: var(--done);
+  }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  /* Cover / TOC View */
+  .theme-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 16px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  .theme-header {
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+    font-weight: 800;
+    font-size: 14.5px;
+    color: var(--text);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .theme-count {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .theory-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .theory-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 14px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .theory-row:last-child { border-bottom: none; }
+  .theory-main {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+  }
+  .theory-num {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    min-width: 38px;
+    flex-shrink: 0;
+  }
+  .theory-name-plain {
+    color: var(--text);
+    font-size: 14.5px;
+  }
+  .theory-link {
+    color: var(--link);
+    font-weight: 700;
+    font-size: 14.5px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .theory-link:hover { opacity: 0.8; }
+  .rank-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 5px;
+    margin-left: 6px;
+    vertical-align: middle;
+    display: inline-block;
+  }
+  .rank-A { background: #fee2e2; color: #b91c1c; }
+  .rank-B { background: #fef3c7; color: #b45309; }
+  .rank-C { background: #f1f5f9; color: #475569; }
+  .mem-btn {
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    cursor: pointer;
+    flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mem-btn.is-done {
+    background: var(--done-bg);
+    border-color: #86efac;
+    color: var(--done);
+  }
+  .cover-note {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin: 0 0 14px 2px;
+  }
+
+  /* Detail / Mindmap View */
+  .hidden { display: none !important; }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  button.ctrl-btn {
+    font: inherit;
+    font-size: 13px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    padding: 6px 10px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button.back-btn {
+    background: var(--link);
+    color: #fff;
+    border-color: var(--link);
+    font-weight: 700;
+  }
+  button.qa-btn.active {
+    background: var(--qa-bg);
+    border-color: var(--qa-border);
+    color: var(--qa-text);
+    font-weight: 700;
+  }
+  .story-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--link);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  .story-title {
+    font-size: 18px;
+    font-weight: 800;
+    margin: 0 0 10px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .meta {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .story-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 10px;
+  }
+  .story-box {
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+  }
+  .story-box strong {
+    display: block;
+    font-size: 12px;
+    color: var(--link);
+    margin-bottom: 3px;
+  }
+  .hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 0 0 10px 2px;
+  }
+
+  /* Mindmap Tree */
+  .map-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 8px 4px 24px;
+  }
+  .mm-node {
+    display: flex;
+    align-items: flex-start;
+    position: relative;
+  }
+  .mm-box {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin: 5px 0;
+    min-width: 190px;
+    max-width: 340px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: transform 0.12s ease;
+    position: relative;
+  }
+  .mm-box.has-children {
+    cursor: pointer;
+    padding-right: 28px;
+  }
+  .mm-box.has-children:active { transform: scale(0.99); }
+  .mm-toggle {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mm-label { font-weight: 700; font-size: 14px; }
+  .mm-sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+  .mm-box.tone-root {
+    background: var(--link);
+    color: #fff;
+    border-color: var(--link);
+    min-width: 170px;
+  }
+  .mm-box.tone-root .mm-sub { color: rgba(255,255,255,0.88); }
+  .mm-box.tone-root .mm-toggle { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.4); color: #fff; }
+  .mm-box.tone-a { border-color: var(--group-a); background: var(--group-a-bg); }
+  .mm-box.tone-a .mm-label { color: var(--group-a); }
+  .mm-box.tone-b { border-color: var(--group-b); background: var(--group-b-bg); }
+  .mm-box.tone-b .mm-label { color: var(--group-b); }
+  .mm-box.tone-imp { border-color: var(--imp); background: var(--imp-bg); }
+  .mm-box.tone-imp .mm-label { color: var(--imp); }
+  .mm-box.tone-qa {
+    border-color: var(--qa-border);
+    background: var(--qa-bg);
+    border-style: dashed;
+  }
+  .mm-box.tone-qa .mm-label { color: var(--qa-text); font-size: 13px; }
+  .mm-box.tone-qa .mm-sub { color: #78350f; }
+
+  .qa-focus .mm-box:not(.tone-qa):not(.tone-root) { opacity: 0.45; }
+  .qa-focus .mm-box.tone-qa { box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25); }
+
+  .mm-children {
+    display: flex;
+    flex-direction: column;
+    margin-left: 22px;
+    padding-left: 16px;
+    border-left: 2px solid var(--line);
+    position: relative;
+  }
+  .mm-children.collapsed { display: none; }
+  .mm-children > .mm-node::before {
+    content: "";
+    position: absolute;
+    left: -16px;
+    top: 22px;
+    width: 16px;
+    height: 2px;
+    background: var(--line);
+  }
+
+  @media (max-width: 720px) {
+    .map-scroll { overflow-x: visible; padding: 0; }
+    .mm-node { flex-direction: column; width: 100%; }
+    .mm-box { max-width: 100%; width: 100%; min-width: 0; }
+    .mm-children {
+      width: calc(100% - 14px);
+      margin-left: 14px;
+      padding-left: 12px;
+    }
+    .mm-children > .mm-node::before {
+      left: -12px;
+      width: 12px;
+      top: 20px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand" id="headerTitle">消費税法 理論マインドマップ</div>
+
+    <!-- 表紙用：右上カウンター -->
+    <div class="progress-box" id="coverStats">
+      <span class="stat-pill created" id="statCreated">作成済 0 / 51</span>
+      <span class="stat-pill memorized" id="statMemorized">覚えた 0 / 51</span>
+    </div>
+
+    <!-- マインドマップ詳細用：操作ボタン -->
+    <div class="controls hidden" id="detailControls">
+      <button class="ctrl-btn back-btn" id="backToCover">← 一覧へ</button>
+      <button class="ctrl-btn" id="expandAll">すべて展開</button>
+      <button class="ctrl-btn" id="collapseAll">大枠だけ</button>
+      <button class="ctrl-btn qa-btn" id="qaFilter">★質問メモ強調</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- 表紙（理論一覧） -->
+  <section id="coverView">
+    <p class="cover-note">青字の理論をタップするとマインドマップが開きます。覚えた理論は右のボタンでチェックできます（この端末に自動保存）。</p>
+    <div id="tocContainer"></div>
+  </section>
+
+  <!-- マインドマップ詳細 -->
+  <section id="detailView" class="hidden">
+    <div id="storyArea" class="story-card"></div>
+    <p class="hint">各カードをタップすると枝を折りたたんだり開いたりできます（暗記チェックにも使えます）。</p>
+    <div class="map-scroll">
+      <div id="mapRoot"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+// TAC 理論マスター全51題（2026年度版目次）
+const CATALOG = [
+  {
+    theme: "テーマ1：総 則",
+    items: [
+      { id: "1-1", title: "課税の対象", rank: "A" },
+      { id: "1-2", title: "国内取引の判定", rank: "B" },
+      { id: "1-3", title: "非課税", rank: "A" },
+      { id: "1-4", title: "輸出免税等", rank: "A" },
+      { id: "1-5", title: "輸出物品販売場における輸出物品の譲渡に係る免税", rank: "B" },
+      { id: "1-6", title: "小規模事業者に係る納税義務", rank: "A" },
+      { id: "1-7", title: "前年等の課税売上高による納税義務の免除の特例", rank: "B" },
+      { id: "1-8", title: "相続があった場合の納税義務の免除の特例", rank: "B" },
+      { id: "1-9", title: "合併があった場合の納税義務の免除の特例", rank: "B" },
+      { id: "1-10", title: "会社分割があった場合の納税義務の免除の特例", rank: "B" },
+      { id: "1-11", title: "新設法人の納税義務の免除の特例", rank: "B" },
+      { id: "1-12", title: "特定新規設立法人の納税義務の免除の特例", rank: "B" },
+      { id: "1-13", title: "高額特定資産を取得した場合等の納税義務の免除の特例", rank: "B" },
+      { id: "1-14", title: "特定プラットフォーム事業者を介して行う電気通信利用役務の提供に関する消費税法の適用", rank: "C" },
+      { id: "1-15", title: "延払条件付譲渡に係る資産の譲渡等の時期の特例", rank: "C" },
+      { id: "1-16", title: "工事の請負に係る資産の譲渡等の時期の特例", rank: "C" },
+      { id: "1-17", title: "小規模事業者等に係る資産の譲渡等の時期等の特例", rank: "C" },
+      { id: "1-18", title: "課税期間", rank: "B" },
+      { id: "1-19", title: "納税地", rank: "C" }
+    ]
+  },
+  {
+    theme: "テーマ2：課税標準及び税率",
+    items: [
+      { id: "2-1", title: "課税標準", rank: "A" },
+      { id: "2-2", title: "税率", rank: "A" }
+    ]
+  },
+  {
+    theme: "テーマ3：税額控除等",
+    items: [
+      { id: "3-1", title: "仕入れに係る消費税額の控除（原則課税）", rank: "A" },
+      { id: "3-2", title: "帳簿及び請求書等の意義", rank: "A" },
+      { id: "3-3", title: "課税仕入れに係る消費税額の計算", rank: "B" },
+      { id: "3-4", title: "課税売上割合", rank: "B" },
+      { id: "3-5", title: "非課税資産の輸出等", rank: "B" },
+      { id: "3-6", title: "仕入れに係る対価の返還等", rank: "B" },
+      { id: "3-7", title: "課税貨物に係る消費税額の還付", rank: "C" },
+      { id: "3-8", title: "課税売上割合が著しく変動した場合の消費税額の調整", rank: "B" },
+      { id: "3-9", title: "調整対象固定資産を転用した場合の消費税額の調整", rank: "B" },
+      { id: "3-10", title: "居住用賃貸建物を課税賃貸用に供した場合等の消費税額の調整", rank: "B" },
+      { id: "3-11", title: "棚卸資産に係る消費税額の調整", rank: "B" },
+      { id: "3-12", title: "中小事業者の仕入れに係る消費税額の控除の特例（簡易課税制度）", rank: "A" },
+      { id: "3-13", title: "簡易課税の適用がない分割等に係る課税期間", rank: "C" },
+      { id: "3-14", title: "災害等があった場合の中小事業者の仕入れに係る消費税額の控除の特例（簡易課税制度）の届出に関する特例", rank: "B" },
+      { id: "3-15", title: "売上げに係る対価の返還等をした場合の消費税額の控除", rank: "B" },
+      { id: "3-16", title: "特定課税仕入れに係る対価の返還等を受けた場合の消費税額の控除", rank: "B" },
+      { id: "3-17", title: "貸倒れに係る消費税額の控除等", rank: "B" }
+    ]
+  },
+  {
+    theme: "テーマ4：申告、納付、還付等",
+    items: [
+      { id: "4-1", title: "中間申告", rank: "B" },
+      { id: "4-2", title: "確定申告", rank: "A" },
+      { id: "4-3", title: "還付を受けるための申告", rank: "B" },
+      { id: "4-4", title: "電子情報処理組織による申告の特例", rank: "B" },
+      { id: "4-5", title: "引取申告", rank: "C" },
+      { id: "4-6", title: "更正の請求", rank: "C" }
+    ]
+  },
+  {
+    theme: "テーマ5：雑則、その他",
+    items: [
+      { id: "5-1", title: "小規模事業者の納税義務の免除が適用されなくなった場合等の届出", rank: "C" },
+      { id: "5-2", title: "適格請求書発行事業者の登録等", rank: "B" },
+      { id: "5-3", title: "適格請求書発行事業者の義務等", rank: "B" },
+      { id: "5-4", title: "国、地方公共団体等に対する特例（仕入れに係る消費税額に関する事項を除く）", rank: "C" },
+      { id: "5-5", title: "仕入れに係る消費税額に関する国、地方公共団体等に対する特例", rank: "B" },
+      { id: "5-6", title: "小規模事業者に係る税額控除に関する経過措置（2割特例）", rank: "B" },
+      { id: "5-7", title: "定義", rank: "A" }
+    ]
+  }
+];
+
+// AIが作成済みのマインドマップデータ（ここに追加していくと自動で青字リンクになる）
+const MINDMAPS = {
+  "1-3": {
+    title: "1-3 非課税",
+    updated: "2026-12-11",
+    story: {
+      what: "課税の対象（1-1）には一応当てはまるけれど、例外的に消費税をかけないリスト。",
+      whoWhenHow: "国内取引は事業者の資産の譲渡等のうち13項目、輸入取引は外国貨物の引取りのうち7項目について「消費税を課さない」。",
+      why: "① 土地・株・金融など「消費」になじまない（＋商品券等の二重課税防止）　② 医療・介護・出産・障害・教育・住まいへの社会政策的な配慮。"
+    },
+    tree: {
+      label: "1-3 非課税",
+      sub: "例外的に消費税を課さない",
+      tone: "root",
+      children: [
+        {
+          label: "1. 国内取引（13項目）",
+          sub: "法6①、別表第二、令8、16の2",
+          children: [
+            {
+              label: "A. 消費になじまない（1〜5）",
+              sub: "土地・お金・金融・二重課税防止",
+              tone: "a",
+              children: [
+                { label: "(1) 土地の譲渡・貸付け", sub: "消費されない。例外：1月未満の短期・施設利用（駐車場等）は課税。" },
+                { label: "(2) 有価証券・支払手段等の譲渡", sub: "資本やお金の移動。例外：ゴルフ場利用株式・収集品は課税。" },
+                { label: "(3) 利子・信用保証・信託報酬・保険料等", sub: "お金の融通やリスク分担（金融・保険）。" },
+                { label: "(4) 切手・印紙・証紙・物品切手等", sub: "①日本郵便等の切手・印紙 ②地方公共団体等の証紙 ③商品券等（二重課税防止）。※金券ショップの切手は課税。" },
+                { label: "(5) 国等の法定手数料・執行官/公証人・外国為替", sub: "①住民票・登記等の法定手数料 ②公正証書等 ③外貨両替・海外送金。" }
+              ]
+            },
+            {
+              label: "B. 社会政策的な配慮（6〜13）",
+              sub: "医療・福祉・出産・埋葬・障害・教育・住まい",
+              tone: "b",
+              children: [
+                { label: "(6) 健康保険法等に基づく資産の譲渡等", sub: "保険診療・処方薬（自由診療・美容整形は課税）。" },
+                { label: "(7) 介護保険・社会福祉・更生保護", sub: "デイサービス・保育園等。例外：施設で作ったパン販売等の「生産活動」は課税。" },
+                { label: "(8) 医師等による助産", sub: "出産費用・妊婦健診。" },
+                { label: "(9) 埋葬料・火葬料", sub: "火葬・埋葬そのものの料金（葬儀の祭壇や生花は課税）。" },
+                {
+                  label: "(10) 身体障害者用物品の譲渡、貸付けその他の資産の譲渡等",
+                  sub: "車いす、義手・義足、点字図書など。",
+                  children: [
+                    {
+                      label: "★質問：「その他の資産の譲渡等」とは？",
+                      sub: "オーダーメイドの「製作の請負」と一定の「修理」（役務の提供）。",
+                      tone: "qa"
+                    },
+                    {
+                      label: "★質問：なぜ「譲渡、貸付け」と分けるの？",
+                      sub: "まとめて書くと運送・保管・仲介まで全部非課税になるため。役務の提供は政令で定めるもの（製作請負・修理）だけに限定する構造。",
+                      tone: "qa"
+                    }
+                  ]
+                },
+                {
+                  label: "(11) 学校教育法『等』の教育",
+                  sub: "小中高大・専門学校などの授業料・入学金（学習塾は課税）。",
+                  children: [
+                    {
+                      label: "★質問：なぜ(11)には『等』がつく？",
+                      sub: "学校教育法以外の法律で作られた学校（職業能力開発促進法の職業訓練校、防衛大学校・海上保安大学校など）も含むため。",
+                      tone: "qa"
+                    }
+                  ]
+                },
+                {
+                  label: "(12) 学校教育法の教科用図書の譲渡",
+                  sub: "小・中・高・特別支援学校の検定教科書。",
+                  children: [
+                    {
+                      label: "★質問：なぜ『等』がつかない？他法学校のテキストは？",
+                      sub: "非課税は学校教育法で定義される検定教科書だけ。職業訓練校など他法学校のテキストも、大学・専門学校のテキストもすべて課税。",
+                      tone: "qa"
+                    }
+                  ]
+                },
+                { label: "(13) 住宅の貸付け", sub: "契約等で居住用が明らかなもの。例外：1月未満の短期・ホテル等は課税。" }
+              ]
+            }
+          ]
+        },
+        {
+          label: "2. 輸入取引（7項目）",
+          sub: "法6②、別表第二の二／モノ（貨物）として運べる7つだけを国内から抜粋",
+          tone: "imp",
+          children: [
+            { label: "(1) 有価証券等", sub: "国内(2)に対応" },
+            { label: "(2) 郵便切手類 / (3) 印紙 / (4) 証紙 / (5) 物品切手等", sub: "国内(4)の4つに対応" },
+            { label: "(6) 身体障害者用物品", sub: "国内(10)に対応" },
+            { label: "(7) 教科用図書", sub: "国内(12)に対応" }
+          ]
+        }
+      ]
+    }
+  }
+};
+
+// AI側でも覚えた理論を初期登録できる配列（例: ["1-3"]）
+const DEFAULT_MEMORIZED = [];
+
+const STORAGE_KEY = "shohizei_mindmap_memorized_v1";
+
+function loadMemorized() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (Array.isArray(saved)) return new Set([...DEFAULT_MEMORIZED, ...saved]);
+  } catch (e) {}
+  return new Set(DEFAULT_MEMORIZED);
+}
+
+function saveMemorized(set) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([...set]));
+  } catch (e) {}
+}
+
+let memorizedSet = loadMemorized();
+const totalCount = CATALOG.reduce((sum, g) => sum + g.items.length, 0);
+
+const coverView = document.getElementById("coverView");
+const detailView = document.getElementById("detailView");
+const coverStats = document.getElementById("coverStats");
+const detailControls = document.getElementById("detailControls");
+const headerTitle = document.getElementById("headerTitle");
+const statCreated = document.getElementById("statCreated");
+const statMemorized = document.getElementById("statMemorized");
+const tocContainer = document.getElementById("tocContainer");
+const storyArea = document.getElementById("storyArea");
+const mapRoot = document.getElementById("mapRoot");
+const qaFilterBtn = document.getElementById("qaFilter");
+
+function updateStats() {
+  const createdCount = Object.keys(MINDMAPS).length;
+  statCreated.textContent = `作成済 ${createdCount} / ${totalCount}`;
+  statMemorized.textContent = `覚えた ${memorizedSet.size} / ${totalCount}`;
+}
+
+function renderCover() {
+  updateStats();
+  tocContainer.innerHTML = "";
+  CATALOG.forEach(group => {
+    const card = document.createElement("div");
+    card.className = "theme-card";
+
+    const doneInGroup = group.items.filter(i => MINDMAPS[i.id]).length;
+    const head = document.createElement("div");
+    head.className = "theme-header";
+    head.innerHTML = `<span>${group.theme}</span><span class="theme-count">作成済 ${doneInGroup} / ${group.items.length}</span>`;
+    card.appendChild(head);
+
+    const ul = document.createElement("ul");
+    ul.className = "theory-list";
+
+    group.items.forEach(item => {
+      const li = document.createElement("li");
+      li.className = "theory-row";
+
+      const mainDiv = document.createElement("div");
+      mainDiv.className = "theory-main";
+
+      const numSpan = document.createElement("span");
+      numSpan.className = "theory-num";
+      numSpan.textContent = item.id;
+      mainDiv.appendChild(numSpan);
+
+      const hasMap = Boolean(MINDMAPS[item.id]);
+      if (hasMap) {
+        const a = document.createElement("a");
+        a.className = "theory-link";
+        a.href = `#${item.id}`;
+        a.textContent = item.title;
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          location.hash = item.id;
+        });
+        mainDiv.appendChild(a);
+      } else {
+        const span = document.createElement("span");
+        span.className = "theory-name-plain";
+        span.textContent = item.title;
+        mainDiv.appendChild(span);
+      }
+
+      const rank = document.createElement("span");
+      rank.className = `rank-tag rank-${item.rank}`;
+      rank.textContent = item.rank;
+      mainDiv.appendChild(rank);
+
+      const memBtn = document.createElement("button");
+      const isMem = memorizedSet.has(item.id);
+      memBtn.className = "mem-btn" + (isMem ? " is-done" : "");
+      memBtn.textContent = isMem ? "✓ 覚えた" : "未暗記";
+      memBtn.addEventListener("click", () => {
+        if (memorizedSet.has(item.id)) memorizedSet.delete(item.id);
+        else memorizedSet.add(item.id);
+        saveMemorized(memorizedSet);
+        renderCover();
+      });
+
+      li.appendChild(mainDiv);
+      li.appendChild(memBtn);
+      ul.appendChild(li);
+    });
+
+    card.appendChild(ul);
+    tocContainer.appendChild(card);
+  });
+}
+
+function buildNode(node, depth = 0) {
+  const wrap = document.createElement("div");
+  wrap.className = "mm-node";
+
+  const box = document.createElement("div");
+  const hasChildren = Array.isArray(node.children) && node.children.length > 0;
+  box.className = "mm-box" + (node.tone ? ` tone-${node.tone}` : "") + (hasChildren ? " has-children" : "");
+
+  const label = document.createElement("div");
+  label.className = "mm-label";
+  label.textContent = node.label;
+  box.appendChild(label);
+
+  if (node.sub) {
+    const sub = document.createElement("div");
+    sub.className = "mm-sub";
+    sub.textContent = node.sub;
+    box.appendChild(sub);
+  }
+
+  let childrenEl = null;
+  let toggleEl = null;
+
+  if (hasChildren) {
+    toggleEl = document.createElement("span");
+    toggleEl.className = "mm-toggle";
+    toggleEl.textContent = "−";
+    box.appendChild(toggleEl);
+
+    childrenEl = document.createElement("div");
+    childrenEl.className = "mm-children";
+    childrenEl.dataset.depth = depth + 1;
+    node.children.forEach(ch => childrenEl.appendChild(buildNode(ch, depth + 1)));
+
+    box.addEventListener("click", () => {
+      const collapsed = childrenEl.classList.toggle("collapsed");
+      toggleEl.textContent = collapsed ? "+" : "−";
+    });
+  }
+
+  wrap.appendChild(box);
+  if (childrenEl) wrap.appendChild(childrenEl);
+  return wrap;
+}
+
+function showDetail(id) {
+  const data = MINDMAPS[id];
+  if (!data) {
+    showCover();
+    return;
+  }
+  coverView.classList.add("hidden");
+  coverStats.classList.add("hidden");
+  detailView.classList.remove("hidden");
+  detailControls.classList.remove("hidden");
+  headerTitle.textContent = data.title;
+  qaFilterBtn.classList.remove("active");
+  mapRoot.classList.remove("qa-focus");
+
+  storyArea.innerHTML = `
+    <h1 class="story-title">
+      <span>${data.title}</span>
+      <span class="meta">更新日: ${data.updated}</span>
+    </h1>
+    <div class="story-grid">
+      <div class="story-box"><strong>どういう話か</strong>${data.story.what}</div>
+      <div class="story-box"><strong>誰が・どんな状態のとき・どう扱う</strong>${data.story.whoWhenHow}</div>
+      <div class="story-box"><strong>何のためにあるのか（目的）</strong>${data.story.why}</div>
+    </div>
+  `;
+  mapRoot.innerHTML = "";
+  mapRoot.appendChild(buildNode(data.tree, 0));
+  window.scrollTo(0, 0);
+}
+
+function showCover() {
+  detailView.classList.add("hidden");
+  detailControls.classList.add("hidden");
+  coverView.classList.remove("hidden");
+  coverStats.classList.remove("hidden");
+  headerTitle.textContent = "消費税法 理論マインドマップ";
+  renderCover();
+  window.scrollTo(0, 0);
+}
+
+function handleRoute() {
+  const id = location.hash.replace(/^#/, "");
+  if (id && MINDMAPS[id]) showDetail(id);
+  else showCover();
+}
+
+document.getElementById("backToCover").addEventListener("click", () => {
+  location.hash = "";
+});
+
+document.getElementById("expandAll").addEventListener("click", () => {
+  mapRoot.querySelectorAll(".mm-children").forEach(el => el.classList.remove("collapsed"));
+  mapRoot.querySelectorAll(".mm-toggle").forEach(el => el.textContent = "−");
+});
+
+document.getElementById("collapseAll").addEventListener("click", () => {
+  mapRoot.querySelectorAll(".mm-children").forEach(el => {
+    const d = Number(el.dataset.depth || 0);
+    if (d >= 2) el.classList.add("collapsed");
+    else el.classList.remove("collapsed");
+  });
+  mapRoot.querySelectorAll(".mm-node").forEach(node => {
+    const ch = node.querySelector(":scope > .mm-children");
+    const tg = node.querySelector(":scope > .mm-box > .mm-toggle");
+    if (ch && tg) tg.textContent = ch.classList.contains("collapsed") ? "+" : "−";
+  });
+});
+
+qaFilterBtn.addEventListener("click", () => {
+  qaFilterBtn.classList.toggle("active");
+  mapRoot.classList.toggle("qa-focus");
+});
+
+window.addEventListener("hashchange", handleRoute);
+handleRoute();
+</script>
+</body>
+</html>
