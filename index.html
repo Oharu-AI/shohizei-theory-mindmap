@@ -943,8 +943,30 @@ let syncTimer = null;
 let syncing = false;
 let syncAgain = false;
 
+function normalizeSyncKey(k) {
+  // 全角→半角、空白除去、小文字化（iPhoneの自動大文字・全角入力でも通るように）
+  return String(k || "")
+    .replace(/[Ａ-Ｚａ-ｚ０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+    .replace(/[\s　]/g, "")
+    .toLowerCase();
+}
+
 function getSyncKey() {
-  try { return localStorage.getItem(SYNC_KEY_STORAGE) || ""; } catch (e) { return ""; }
+  try { return normalizeSyncKey(localStorage.getItem(SYNC_KEY_STORAGE)); } catch (e) { return ""; }
+}
+
+function storeSyncKey(k) {
+  try {
+    if (k) localStorage.setItem(SYNC_KEY_STORAGE, normalizeSyncKey(k));
+    else localStorage.removeItem(SYNC_KEY_STORAGE);
+  } catch (e) {}
+}
+
+function askSyncKey() {
+  const input = prompt("同期の合言葉を入力してください（この端末に保存されます）:");
+  if (!input || !normalizeSyncKey(input)) return;
+  storeSyncKey(input);
+  syncNow();
 }
 
 function setSyncState(state, label) {
@@ -970,7 +992,7 @@ function mergeRecords(remote) {
 
 async function syncNow() {
   const key = getSyncKey();
-  if (!key) { setSyncState("", "同期 未設定"); return; }
+  if (!key) { setSyncState("", "同期 未設定（タップで設定）"); return; }
   if (syncing) { syncAgain = true; return; }
   syncing = true;
   setSyncState("busy", "同期中…");
@@ -982,7 +1004,12 @@ async function syncNow() {
     });
     const data = await res.json();
     if (!data.ok) {
-      setSyncState("err", data.error === "key" ? "合言葉が違います" : "同期エラー");
+      if (data.error === "key") {
+        storeSyncKey("");
+        setSyncState("err", "合言葉が違います（タップで入力）");
+      } else {
+        setSyncState("err", "同期エラー");
+      }
     } else {
       if (mergeRecords(data.records)) {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); } catch (e) {}
@@ -1011,15 +1038,12 @@ function setupSync() {
   const params = new URLSearchParams(location.search);
   const k = params.get("k");
   if (k) {
-    try { localStorage.setItem(SYNC_KEY_STORAGE, k.trim()); } catch (e) {}
+    storeSyncKey(k);
     history.replaceState(null, "", location.pathname + location.hash);
   }
   document.getElementById("syncBtn").addEventListener("click", () => {
     if (getSyncKey()) { syncNow(); return; }
-    const input = prompt("同期の合言葉を入力してください（この端末に保存されます）:");
-    if (!input || !input.trim()) return;
-    try { localStorage.setItem(SYNC_KEY_STORAGE, input.trim()); } catch (e) {}
-    syncNow();
+    askSyncKey();
   });
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") syncNow();
