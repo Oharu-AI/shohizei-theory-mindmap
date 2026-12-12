@@ -102,6 +102,13 @@
     transition: opacity 0.25s ease;
   }
   .save-toast.show { opacity: 1; }
+  .sync-btn {
+    font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+    border: 1px solid #d1d5db; background: #f9fafb; color: #4b5563; cursor: pointer;
+  }
+  .sync-btn.ok { border-color: #bbf7d0; background: #f0fdf4; color: #15803d; }
+  .sync-btn.busy { border-color: #bfdbfe; background: #eff6ff; color: #1d4ed8; }
+  .sync-btn.err { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
 
   main {
     max-width: 1120px;
@@ -480,6 +487,7 @@
     <!-- 表紙用：右上カウンター -->
     <div class="progress-box" id="coverStats">
       <span class="save-toast" id="saveToast">自動保存済</span>
+      <button type="button" class="sync-btn" id="syncBtn">☁ 同期 未設定</button>
       <span class="stat-pill created" id="statCreated">作成済 0 / 51</span>
       <span class="stat-pill st1" id="statSt1">覚え中 0</span>
       <span class="stat-pill st2" id="statSt2">回し中 0</span>
@@ -499,11 +507,11 @@
 <main>
   <!-- 表紙（理論一覧） -->
   <section id="coverView">
-    <p class="cover-note">青字の理論をタップするとマインドマップが開きます。やった日時（例: 12/11・手書き入力OK）や状態ボタンは入力・タップと同時にこの端末へ自動保存されます。</p>
+    <p class="cover-note">青字の理論をタップするとマインドマップが開きます。やった日時（例: 12/11・手書き入力OK）や状態ボタンは入力・タップと同時にこの端末とクラウド（Google）へ自動保存され、同期設定をした端末どうしで共有されます。</p>
     <div id="tocContainer"></div>
 
     <div class="backup-bar">
-      <span>※記録はこの端末のブラウザに自動保存されます。別端末（iPhone⇄iPad）へ移すときは下のボタンを使ってください。</span>
+      <span>※右上の「☁」が「同期済」なら、記録は他の端末にも反映されます。同期が使えないときの予備として、下のボタンでも移せます。</span>
       <div class="backup-btns">
         <button class="ctrl-btn" id="exportBtn">記録をコピー</button>
         <button class="ctrl-btn" id="importBtn">記録を貼り付け</button>
@@ -923,8 +931,101 @@ function getRecord(id) {
 
 function setRecord(id, patch) {
   const cur = getRecord(id);
-  records[id] = { ...cur, ...patch };
+  records[id] = { ...cur, ...patch, t: Date.now() };
   saveRecords(records);
+  scheduleSync();
+}
+
+// ===== クラウド同期（Google Apps Script） =====
+const SYNC_URL = "https://script.google.com/macros/s/AKfycbzCroU3gOMVOC8F55ZM2DTVFrH87M2ADUQ-YGsYidYi1OCB4hklUcaU3YepLAEA7tnY/exec";
+const SYNC_KEY_STORAGE = "shohizei_mindmap_sync_key";
+let syncTimer = null;
+let syncing = false;
+let syncAgain = false;
+
+function getSyncKey() {
+  try { return localStorage.getItem(SYNC_KEY_STORAGE) || ""; } catch (e) { return ""; }
+}
+
+function setSyncState(state, label) {
+  const btn = document.getElementById("syncBtn");
+  if (!btn) return;
+  btn.className = "sync-btn" + (state ? " " + state : "");
+  btn.textContent = "☁ " + label;
+}
+
+function mergeRecords(remote) {
+  let changed = false;
+  Object.keys(remote || {}).forEach(id => {
+    const r = remote[id];
+    const l = records[id];
+    if (!r || typeof r !== "object") return;
+    if (!l || (Number(r.t) || 0) > (Number(l.t) || 0)) {
+      records[id] = { status: Number(r.status) || 0, date: String(r.date || ""), t: Number(r.t) || 0 };
+      changed = true;
+    }
+  });
+  return changed;
+}
+
+async function syncNow() {
+  const key = getSyncKey();
+  if (!key) { setSyncState("", "同期 未設定"); return; }
+  if (syncing) { syncAgain = true; return; }
+  syncing = true;
+  setSyncState("busy", "同期中…");
+  try {
+    const res = await fetch(SYNC_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ key, records })
+    });
+    const data = await res.json();
+    if (!data.ok) {
+      setSyncState("err", data.error === "key" ? "合言葉が違います" : "同期エラー");
+    } else {
+      if (mergeRecords(data.records)) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); } catch (e) {}
+        if (!document.getElementById("coverView").classList.contains("hidden")) renderCover();
+        else updateStats();
+      }
+      const now = new Date();
+      setSyncState("ok", `同期済 ${now.getHours()}:${String(now.getMinutes()).padStart(2, "0")}`);
+    }
+  } catch (e) {
+    setSyncState("err", "同期できません（圏外？）");
+  } finally {
+    syncing = false;
+    if (syncAgain) { syncAgain = false; syncNow(); }
+  }
+}
+
+function scheduleSync() {
+  if (!getSyncKey()) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(syncNow, 600);
+}
+
+function setupSync() {
+  // 設定用リンク（…/?k=合言葉）で開いたら、合言葉をこの端末に保存してURLから消す
+  const params = new URLSearchParams(location.search);
+  const k = params.get("k");
+  if (k) {
+    try { localStorage.setItem(SYNC_KEY_STORAGE, k.trim()); } catch (e) {}
+    history.replaceState(null, "", location.pathname + location.hash);
+  }
+  document.getElementById("syncBtn").addEventListener("click", () => {
+    if (getSyncKey()) { syncNow(); return; }
+    const input = prompt("同期の合言葉を入力してください（この端末に保存されます）:");
+    if (!input || !input.trim()) return;
+    try { localStorage.setItem(SYNC_KEY_STORAGE, input.trim()); } catch (e) {}
+    syncNow();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") syncNow();
+  });
+  window.addEventListener("online", syncNow);
+  syncNow();
 }
 
 function normalizeFullWidth(str) {
@@ -1254,8 +1355,10 @@ document.getElementById("importBtn").addEventListener("click", () => {
     const parsed = JSON.parse(text);
     if (parsed && typeof parsed === "object") {
       records = parsed;
+      Object.keys(records).forEach(id => { if (records[id] && typeof records[id] === "object") records[id].t = Date.now(); });
       saveRecords(records);
       renderCover();
+      syncNow();
       alert("記録を取り込みました！");
     }
   } catch (e) {
@@ -1265,6 +1368,7 @@ document.getElementById("importBtn").addEventListener("click", () => {
 
 window.addEventListener("hashchange", handleRoute);
 handleRoute();
+setupSync();
 </script>
 </body>
 </html>
